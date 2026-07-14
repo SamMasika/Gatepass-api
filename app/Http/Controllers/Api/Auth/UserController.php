@@ -98,55 +98,101 @@ class UserController extends Controller
     public function store(Request $request)
     {
         if (!Gate::allows('USER_CREATE')) {
-            return $this->sendError('403 Forbidden', 'Unauthorized', Response::HTTP_FORBIDDEN);
+            return $this->sendError(
+                '403 Forbidden',
+                'Unauthorized',
+                Response::HTTP_FORBIDDEN
+            );
         }
 
-        $validated = $request->validate([
-            'first_name'      => 'required|string|max:255',
-            'middle_name' => 'nullable|string|max:255',
-            'last_name' => 'required|string|max:255',
-            'email'     => 'required|email|unique:users,email',
-            'phone'     => 'required|string|max:20',
-            'password'  => 'required|string|min:8|confirmed',
-            'status'    => 'nullable|boolean',
-            'signature' => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
 
-            // NEW: roles from frontend (array of role IDs or names)
-            'roles'     => 'nullable|array',
-            'roles.*'   => 'integer|exists:roles,id',
+        $validated = $request->validate([
+            'first_name'  => 'required|string|max:255',
+            'middle_name' => 'nullable|string|max:255',
+            'last_name'   => 'required|string|max:255',
+            'email'       => 'required|email|unique:users,email',
+            'phone'       => 'required|string|max:20',
+            'status'      => 'nullable|boolean',
+            'signature'   => 'nullable|image|mimes:png,jpg,jpeg|max:2048',
+
+            // ROLES
+            'roles'       => 'nullable|array',
+            'roles.*'     => 'integer|exists:roles,id',
         ]);
 
-        // =========================
-        // HASH PASSWORD
-        // =========================
-        $validated['password'] = Hash::make($validated['password']);
 
-        // =========================
-        // HANDLE SIGNATURE UPLOAD
-        // =========================
+        /*
+    |--------------------------------------------------------------------------
+    | GENERATE DEFAULT PASSWORD
+    |--------------------------------------------------------------------------
+    |
+    | Example:
+    | Last Name: Masika
+    | Password: @MASIKA
+    |
+    */
+        $defaultPassword = '@' . strtoupper($validated['last_name']);
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | HASH PASSWORD
+    |--------------------------------------------------------------------------
+    */
+        $validated['password'] = Hash::make($defaultPassword);
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | FORCE PASSWORD CHANGE
+    |--------------------------------------------------------------------------
+    */
+        $validated['force_password_change'] = true;
+
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | HANDLE SIGNATURE UPLOAD
+    |--------------------------------------------------------------------------
+    */
         if ($request->hasFile('signature')) {
+
             $validated['signature'] = $this->uploadSignature(
                 $request->file('signature')
             );
         }
 
-        // =========================
-        // CREATE USER (WITHOUT ROLES FIRST)
-        // =========================
-        $user = User::create(collect($validated)->except('roles')->toArray());
 
-        // =========================
-        // ASSIGN ROLES (SPATIE PERMISSION)
-        // =========================
+
+        /*
+    |--------------------------------------------------------------------------
+    | CREATE USER WITHOUT ROLES
+    |--------------------------------------------------------------------------
+    */
+        $user = User::create(
+            collect($validated)
+                ->except('roles')
+                ->toArray()
+        );
+
+
+
+        /*
+    |--------------------------------------------------------------------------
+    | ASSIGN ROLES
+    |--------------------------------------------------------------------------
+    */
         if (!empty($validated['roles'])) {
+
             $user->roles()->sync($validated['roles']);
-            // OR if using Spatie:
-            // $user->syncRoles($validated['roles']);
         }
+
+
 
         return $this->sendResponse(
             new UserResource($user->load('roles')),
-            'User created successfully',
+            "User created successfully. Default password is {$defaultPassword}",
             Response::HTTP_CREATED
         );
     }
