@@ -196,23 +196,26 @@ class GatePassController extends Controller
 
                 if ($gate === 'GATE_2') {
                     $query->where(function ($q) use ($gate) {
-                        $q->where('current_gate', $gate)           // Main pass at GATE_2
-                            ->orWhere('current_gate', 'INSIDE')    // Main pass INSIDE
+                        // Currently at GATE_2 or INSIDE
+                        $q->where('current_gate', $gate)
+                            ->orWhere('current_gate', 'INSIDE');
 
-                            // Transactions at GATE_2
-                            ->orWhereHas('transactions', function ($transaction) use ($gate) {
-                                $transaction->where('current_gate', $gate);
-                            })
-
-                            // NEW: Also show if any transaction is INSIDE
-                            ->orWhereHas('transactions', function ($transaction) {
-                                $transaction->where('current_gate', 'INSIDE');
-                            });
+                        // Has **recent/active** transactions at GATE_2 or INSIDE
+                        // Adjust the sub-query as needed (e.g., latest transaction, status, timestamp)
+                        $q->orWhereHas('transactions', function ($transaction) use ($gate) {
+                            $transaction->whereIn('current_gate', [$gate, 'INSIDE'])
+                                // Add these to make it tighter:
+                                ->where('created_at', '>=', now()->subHours(8)) // or subDay()
+                                // ->where('status', 'active') // if you have status
+                                ->latest('id'); // or order by created_at desc if needed
+                        });
                     });
                 } else {
+                    // For other gates - keep simple
                     $query->where('current_gate', $gate);
                 }
-            } else {
+            }
+            else {
                 $query->where('created_by', $user->id);
             }
 
@@ -772,6 +775,7 @@ class GatePassController extends Controller
                 'approved_by'  => auth('api')->id(),
                 'approved_at'  => now(),
                 'current_gate' => 'GATE_1',
+                'flow' => 'ENTRY',
             ]);
 
             $this->logAction(
@@ -833,6 +837,7 @@ class GatePassController extends Controller
                 'approved_at' => now(),
                 'checkin_status' => 'APPROVED',
                 'current_gate' => 'GATE_2',
+                    'flow' => 'ENTRY',
             ]);
             $this->syncGate1Status($gatePass);
 
