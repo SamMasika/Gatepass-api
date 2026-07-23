@@ -171,51 +171,29 @@ class GatePassController extends Controller
         try {
             /** @var \App\Models\User $user */
             $user = auth('api')->user();
-
             $query = GatePass::with([
-                'company',
-                'visitors',
-                'visitPurpose',
-                'createdBy',
-                'submittedBy',
-                'approvedBy',
-                'transactions.visitor',
-                'todayTransactions'
             ]);
-
             /*
         |--------------------------------------------------------------------------
         | ROLE-BASED ACCESS
         |--------------------------------------------------------------------------
         */
-
             if ($user->hasRole('Admin')) {
-                // Admin sees everything
+                // Admin sees everything - no additional filter
             } elseif ($user->hasRole('Security Officer')) {
                 $gate = $user->current_gate;
-
                 if ($gate === 'GATE_2') {
                     $query->where(function ($q) use ($gate) {
-                        // Currently at GATE_2 or INSIDE
-                        $q->where('current_gate', $gate)
-                            ->orWhere('current_gate', 'INSIDE');
-
-                        // Has **recent/active** transactions at GATE_2 or INSIDE
-                        // Adjust the sub-query as needed (e.g., latest transaction, status, timestamp)
+                        $q->whereIn('current_gate', ['GATE_2', 'INSIDE']);
                         $q->orWhereHas('transactions', function ($transaction) use ($gate) {
-                            $transaction->whereIn('current_gate', [$gate, 'INSIDE'])
-                                // Add these to make it tighter:
-                                ->where('created_at', '>=', now()->subHours(8)) // or subDay()
-                                // ->where('status', 'active') // if you have status
-                                ->latest('id'); // or order by created_at desc if needed
+                            $transaction->whereIn('current_gate', ['GATE_2', 'INSIDE'])
+                                ->where('created_at', '>=', now()->subHours(12));
                         });
                     });
                 } else {
-                    // For other gates - keep simple
                     $query->where('current_gate', $gate);
                 }
-            }
-            else {
+            } else {
                 $query->where('created_by', $user->id);
             }
 
@@ -225,10 +203,7 @@ class GatePassController extends Controller
         |--------------------------------------------------------------------------
         */
 
-            $query->whereNotIn('operation_status', [
-                'COMPLETED',
-                'EXPIRED'
-            ])
+            $query->whereNotIn('operation_status', ['COMPLETED', 'EXPIRED'])
                 ->where('valid_to', '>=', now());
 
             /*

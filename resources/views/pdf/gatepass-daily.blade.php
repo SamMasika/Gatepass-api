@@ -358,7 +358,10 @@
           </tr>
 
           <tr>
-              <td><strong>Issued By:</strong> {{$gatePass->createdBy->first_name ?? '' }} {{$gatePass->createdBy->last_name ?? '' }}</td>
+            <td>
+                <strong>Issued By:</strong>
+                {{ strtoupper(trim(($gatePass->createdBy->first_name ?? '') . ' ' . ($gatePass->createdBy->last_name ?? ''))) }}
+            </td>
               <td><strong>Date:</strong> {{ $gatePass->created_at->format('d/m/Y') }}</td>
               {{-- <td><strong>Signature:</strong> _______________________</td> --}}
           </tr>
@@ -375,17 +378,26 @@
                 <td colspan="4" class="block-title">SECURITY GATE CLEARANCE</td>
             </tr> --}}
 
-          <tr>
-              <td width="25%"><strong>Gate 1:</strong> ALLOWED / NOT ALLOWED</td>
-              <td width="25%"><strong>Name:</strong> {{ $transaction->checkinUser->first_name ?? '' }} {{ $transaction->checkinUser->last_name ?? '' }}</td>
-              <td width="25%"><strong>Date:</strong> {{ $transaction->checkin_at ?? '—' }}</td>
-          </tr>
+        <!-- Gate 1 -->
+        <tr>
+            <td width="25%"><strong>Gate 1:</strong> ALLOWED / NOT ALLOWED</td>
+            <td width="25%" style="text-transform: uppercase;">
+                <strong>Name:</strong>
+                {{ strtoupper(trim(($transaction->checkinUser->first_name ?? '') . ' ' . ($transaction->checkinUser->last_name ?? ''))) }}
+            </td>
+            <td width="25%"><strong>Date:</strong> {{ $transaction->checkin_at ?? '—' }}</td>
+        </tr>
 
-          <tr>
-              <td width="25%"><strong>Gate 2:</strong> ALLOWED / NOT ALLOWED</td>
-              <td width="25%"><strong>Name:</strong> {{ $transaction->checkoutUser->first_name ?? '' }} {{ $transaction->checkoutUser->last_name ?? '' }}</td>
-              <td width="25%"><strong>Date:</strong> {{ $transaction->checkout_at ?? '—' }}</td>
-          </tr>
+        <!-- Gate 2 -->
+        <tr>
+            <td width="25%"><strong>Gate 2:</strong> ALLOWED / NOT ALLOWED</td>
+            <td width="25%" style="text-transform: uppercase;">
+                <strong>Name:</strong>
+                {{ strtoupper(trim(($transaction->checkoutUser->first_name ?? '') . ' ' . ($transaction->checkoutUser->last_name ?? ''))) }}
+            </td>
+            <td width="25%"><strong>Date:</strong> {{ $transaction->checkout_at ?? '—' }}</td>
+        </tr>
+
 
       </table>
 

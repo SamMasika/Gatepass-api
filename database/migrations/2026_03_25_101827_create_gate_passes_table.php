@@ -69,6 +69,8 @@ return new class extends Migration
                 'PARTIALLY_APPROVED',
                 'APPROVED',
                 'CHECKED_IN',
+                'PARTIALLY_CHECKED_IN',
+                'CHECKED_OUT',
                 'PARTIALLY_CHECKED_OUT',
                 'COMPLETED',
                 'PARTIALLY_EXITED',
