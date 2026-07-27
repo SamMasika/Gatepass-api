@@ -1327,8 +1327,9 @@ class GatePassController extends Controller
             'visitors',
             'accessAreas',
             'company',
-            'visitPurpose'
-        ])->findOrFail($id);
+            'visitPurpose',
+            'transactions.visitor'
+        ])->find($id);
 
         // Generate QR
         /** @var \SimpleSoftwareIO\QrCode\Generator $qrGenerator */

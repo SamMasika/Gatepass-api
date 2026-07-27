@@ -118,6 +118,7 @@ class UserController extends Controller
             // ROLES
             'roles'       => 'nullable|array',
             'roles.*'     => 'integer|exists:roles,id',
+            'section_id'  => 'nullable|exists:sections,id',
         ]);
 
 

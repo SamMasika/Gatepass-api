@@ -27,10 +27,12 @@ class User extends Authenticatable
         'signature',
         'current_gate',
         'gate_changed_at',
+        'is_active',
+        'section_id',
         'password',
-        'last_login_at',   // added
-        'login_count',     // added
-        'last_login_ip',   // added
+        'last_login_at',
+        'login_count',
+        'last_login_ip',
     ];
 
     /**
