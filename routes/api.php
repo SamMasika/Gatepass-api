@@ -94,7 +94,7 @@ Route::middleware(['auth:api', 'throttle:60,1'])->group(function () {
         Route::get('/active', [GatePassController::class, 'activeGatePasses']);
         Route::get('/{gatePass}', [GatePassController::class, 'show']);
         Route::get('/{id}/download-daily', [GatePassController::class, 'downloadGatePassForDate']);
-        Route::post('gate-passes/{gate_pass}/reactivate', [GatePassController::class, 'reactivateOrExtendGatePass']);
+        Route::post('/{gate_pass}/reactivate', [GatePassController::class, 'reactivateOrExtendGatePass']);
 
 
         // Logs

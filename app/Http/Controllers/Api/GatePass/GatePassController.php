@@ -202,16 +202,12 @@ class GatePassController extends Controller
         | ACTIVE GATE PASSES
         |--------------------------------------------------------------------------
         */
-
-            $query->whereNotIn('operation_status', ['COMPLETED', 'EXPIRED'])
-                ->where('valid_to', '>=', now());
-
+            $query->whereNotIn('operation_status', ['COMPLETED', 'EXPIRED'])->whereNotIn('workflow_status', ['COMPLETED'])->whereDate('valid_to', '>=', today());
             /*
         |--------------------------------------------------------------------------
         | SEARCH
         |--------------------------------------------------------------------------
         */
-
             if ($request->filled('search')) {
                 $search = trim($request->search);
 
@@ -1439,24 +1435,27 @@ class GatePassController extends Controller
                 'time_in'          => $validated['time_in'] ?? $gatePass->time_in,
                 'time_out'         => $validated['time_out'] ?? $gatePass->time_out,
                 'is_multi_day'     => $isMultiDay,
-
-                'expiry_at'        => Carbon::parse($validated['valid_to']
-                    . ' ' . ($validated['time_out'] ?? '23:59:59')),
+                'expiry_at'        => Carbon::parse(
+                    $validated['valid_to'] . ' ' . ($validated['time_out'] ?? '23:59:59')
+                ),
 
                 // Reset to initial stage
                 'workflow_status'  => 'PENDING_SUBMISSION',
                 'operation_status' => 'PENDING',
-                'current_gate'     => null,           // No gate yet
+                'current_gate'     => null,
+                'flow'             => $gatePass->flow, // keep original flow or force 'ENTRY' if preferred
 
                 'approved_by'      => null,
                 'approved_at'      => null,
+                'submitted_by'     => null,   // optional: also clear submission info
+                'submitted_at'     => null,
             ]);
 
-            // Reset all previous transactions (recommended for clean reactivation)
+            // Clean slate for all previous transactions
             GatePassTransaction::where('gate_pass_id', $gatePass->id)
                 ->update([
-                    'checkin_status'   => null,
-                    'checkout_status'  => null,
+                    // 'checkin_status'   => null,
+                    // 'checkout_status'  => null,
                     'current_gate'     => null,
                     'approved_by'      => null,
                     'approved_at'      => null,
@@ -1464,6 +1463,7 @@ class GatePassController extends Controller
                     'checkin_at'       => null,
                     'checkout_by'      => null,
                     'checkout_at'      => null,
+                    // 'rejection_stage'  => null,
                 ]);
 
             // Log the action
@@ -1473,18 +1473,18 @@ class GatePassController extends Controller
                 $oldOperationStatus,
                 'PENDING_SUBMISSION',
                 null,
-                $validated['remarks'] ?? "Gate pass reactivated and extended from {$oldValidTo} to {$validated['valid_to']}"
+                $validated['remarks']
+                    ?? "Gate pass reactivated and extended from {$oldValidTo} to {$validated['valid_to']}"
             );
 
             DB::commit();
 
-            // Return fresh data with relationships
             $gatePass->load([
                 'company',
                 'visitors',
                 'visitPurpose',
                 'transactions.visitor',
-                'todayTransactions'
+                'todayTransactions',
             ]);
 
             return $this->sendResponse(

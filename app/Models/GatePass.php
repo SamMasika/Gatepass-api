@@ -29,6 +29,7 @@ class GatePass extends Model
         'current_gate',
         'contact_person',
         'contact_mobile',
+        'remarks',
         'flow',
         'workflow_status',
         'operation_status',

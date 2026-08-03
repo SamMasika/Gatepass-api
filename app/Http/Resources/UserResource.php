@@ -22,6 +22,10 @@ class UserResource extends JsonResource
             'full_name' => trim($this->first_name . ' ' . $this->middle_name . ' ' . $this->last_name),
             'phone' => $this->phone,
             'email' => $this->email,
+            'section' => [
+                'id' => $this->section?->id,
+                'name' => $this->section?->name,
+            ],
             'status' => $this->status,
             'roles' => RoleResource::collection($this->roles),
             'lastLogin' => $this->last_login_at,

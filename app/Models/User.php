@@ -56,4 +56,9 @@ class User extends Authenticatable
         'last_login_at' => 'datetime', // added cast
         'deleted_at' => 'datetime', // added cast for soft deletes
     ];
+
+    public function section()
+    {
+        return $this->belongsTo(Section::class);
+    }
 }
