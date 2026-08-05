@@ -115,7 +115,6 @@ class AuthController extends Controller
             'code'    => 200,
         ], 200);
     }
-
     public function updatePassword(Request $request)
     {
         // Validate input
@@ -136,9 +135,10 @@ class AuthController extends Controller
             ], 400);
         }
 
-        // Update with new password
+        // Update with new password + mark password as changed
         $user->update([
-            'password' => Hash::make($request->new_password),
+            'password'             => Hash::make($request->new_password),
+            'is_password_changed'  => true,   // ← this is the important line
         ]);
 
         // OPTIONAL: Logout other devices/sessions
@@ -149,6 +149,7 @@ class AuthController extends Controller
             'status'  => 'success',
             'message' => 'Password updated successfully.',
             'code'    => 200,
+            'user'    => $user->fresh(), // optional: return the updated user
         ], 200);
     }
 

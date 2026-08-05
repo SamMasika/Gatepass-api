@@ -171,8 +171,7 @@ class GatePassController extends Controller
         try {
             /** @var \App\Models\User $user */
             $user = auth('api')->user();
-            $query = GatePass::with([
-            ]);
+            $query = GatePass::with([]);
             /*
         |--------------------------------------------------------------------------
         | ROLE-BASED ACCESS
@@ -197,17 +196,10 @@ class GatePassController extends Controller
                 $query->where('created_by', $user->id);
             }
 
-            /*
-        |--------------------------------------------------------------------------
-        | ACTIVE GATE PASSES
-        |--------------------------------------------------------------------------
-        */
+
+            // ACTIVE GATE PASSES
             $query->whereNotIn('operation_status', ['COMPLETED', 'EXPIRED'])->whereNotIn('workflow_status', ['COMPLETED'])->whereDate('valid_to', '>=', today());
-            /*
-        |--------------------------------------------------------------------------
-        | SEARCH
-        |--------------------------------------------------------------------------
-        */
+            //SEARCH
             if ($request->filled('search')) {
                 $search = trim($request->search);
 
@@ -808,7 +800,7 @@ class GatePassController extends Controller
                 'approved_at' => now(),
                 'checkin_status' => 'APPROVED',
                 'current_gate' => 'GATE_2',
-                    'flow' => 'ENTRY',
+                'flow' => 'ENTRY',
             ]);
             $this->syncGate1Status($gatePass);
 

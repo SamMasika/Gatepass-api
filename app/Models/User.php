@@ -31,6 +31,7 @@ class User extends Authenticatable
         'section_id',
         'password',
         'last_login_at',
+        'is_password_changed',
         'login_count',
         'last_login_ip',
     ];

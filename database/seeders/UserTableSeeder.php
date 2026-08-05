@@ -30,6 +30,7 @@ class UserTableSeeder extends Seeder
                 'phone'      => '0712345678',
                 'password'   => Hash::make('12345678'),
                 'status'     => 1,
+                'is_password_changed' => true,
             ]
         );
 

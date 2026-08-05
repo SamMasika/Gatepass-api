@@ -32,6 +32,7 @@ class UserResource extends JsonResource
             'loginCount' => $this->login_count,
             'current_gate' => $this->current_gate,
             'lastLoginIp' => $this->last_login_ip,
+            'is_password_changed' => $this->is_password_changed,
         ];
     }
 }
