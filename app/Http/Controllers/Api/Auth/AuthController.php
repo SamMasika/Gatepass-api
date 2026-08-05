@@ -55,7 +55,7 @@ class AuthController extends Controller
             ], 401);
         }
 
-        // 🔒 CHECK USER STATUS HERE
+        //  CHECK USER STATUS HERE
         if ($user->status != 1) {
             return response()->json([
                 'status'  => 'error',
