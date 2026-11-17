@@ -50,11 +50,11 @@ class ExpireGatePasses extends Command
 
                             $pass->update([
                                 'workflow_status' => 'FINAL_REVIEW',
-                                'current_gate' => 'GATE_1',
+                                'current_gate'    => 'GATE_1',
                             ]);
 
                             Log::info('Gate pass reset to Gate 1', [
-                                'id' => $pass->id,
+                                'id'          => $pass->id,
                                 'pass_number' => $pass->pass_number,
                             ]);
                         }
@@ -75,9 +75,9 @@ class ExpireGatePasses extends Command
                 DB::beginTransaction();
 
                 Log::info('Processing gate pass', [
-                    'id' => $pass->id,
+                    'id'               => $pass->id,
                     'operation_status' => $pass->operation_status,
-                    'workflow_status' => $pass->workflow_status,
+                    'workflow_status'  => $pass->workflow_status,
                 ]);
 
                 /*
@@ -93,8 +93,8 @@ class ExpireGatePasses extends Command
                     if ($pass->operation_status !== 'EXPIRED') {
                         $pass->update([
                             'operation_status' => 'EXPIRED',
-                            'current_gate' => null,
-                            'workflow_status' => 'COMPLETED',
+                            'current_gate'     => null,
+                            'workflow_status'  => 'COMPLETED',
                         ]);
                     }
 
@@ -143,16 +143,7 @@ class ExpireGatePasses extends Command
                     continue;
                 }
 
-                /*
-                |--------------------------------------------------------------------------
-                | 4. CLOSED STATE (DEFAULT)
-                |--------------------------------------------------------------------------
-                */
-                if ($pass->operation_status !== 'CLOSED') {
-                    $pass->update([
-                        'operation_status' => 'CLOSED'
-                    ]);
-                }
+                // No CLOSED status for now
 
                 DB::commit();
             }
@@ -162,7 +153,7 @@ class ExpireGatePasses extends Command
 
             Log::error('Gate pass scheduler failed', [
                 'message' => $e->getMessage(),
-                'line' => $e->getLine(),
+                'line'    => $e->getLine(),
             ]);
 
             $this->error($e->getMessage());
